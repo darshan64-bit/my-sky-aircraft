@@ -1,0 +1,29 @@
+name: Update
+
+# Fetches the newest list once a week. The source changes on Sundays.
+on:
+  schedule:
+    - cron: "23 5 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency: update
+
+jobs:
+  update:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Build the list
+        run: python3 update.py | tee "$RUNNER_TEMP/message.txt"
+      - name: Save it if something changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add --all aircraft
+          git diff --cached --quiet || { git commit -q -F "$RUNNER_TEMP/message.txt" && git push -q; }
