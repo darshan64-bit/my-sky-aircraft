@@ -20,7 +20,9 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Build the list
-        run: python3 update.py | tee "$RUNNER_TEMP/message.txt"
+        run: |
+          python3 update.py > "$RUNNER_TEMP/message.txt"
+          cat "$RUNNER_TEMP/message.txt"
       - name: Save it if something changed
         run: |
           git config user.name "github-actions[bot]"
